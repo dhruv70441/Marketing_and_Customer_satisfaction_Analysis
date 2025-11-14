@@ -1,0 +1,84 @@
+Basic Measures
+Clicks = SUM(engagement_data[Clicks])
+Likes = sum(engagement_data[Likes])
+Views = SUM(engagement_data[Views])
+Rating (Average) = AVERAGE(customer_reviews_with_s[Rating])
+
+Conversion Rate = 
+
+VAR TotalVisitors = CALCULATE( COUNT( customer_journey[JourneyID]), customer_journey[Action] = "View" )
+VAR TotalPurchases = CALCULATE(
+    COUNT(customer_journey[JourneyID]),
+    customer_journey[Action] = "Purchase"
+    )
+
+RETURN 
+IF(
+    TotalVisitors = 0,
+    0,
+    DIVIDE(TotalPurchases, TotalVisitors)
+)
+
+Conversion Color = 
+VAR _ProductRate = [Product Conversion Rate]
+VAR _OverallRate = [Conversion Rate]
+RETURN
+IF(
+    _ProductRate < _OverallRate,
+    "#E66C31",   // Orange
+    "#124170"    // Blue
+)
+
+
+
+Number of Campaigns = DISTINCTCOUNT(engagement_data[CampaignID])
+Number of Customer Journey = DISTINCTCOUNT(customer_journey[JourneyID])
+Number of Customer Reviews = DISTINCTCOUNT(customer_reviews_with_s[ReviewID])
+
+Overall Conversion Rate = 
+VAR TotalVisitors =
+    CALCULATE(
+        COUNT(customer_journey[JourneyID]),
+        customer_journey[Action] = "View",
+        ALL(customer_journey[ProductID])
+    )
+VAR TotalPurchases =
+    CALCULATE(
+        COUNT(customer_journey[JourneyID]),
+        customer_journey[Action] = "Purchase",
+        ALL(customer_journey[ProductID])
+    )
+RETURN
+DIVIDE(TotalPurchases, TotalVisitors)
+
+Product Conversion Rate = 
+VAR TotalVisitors =
+    CALCULATE(
+        COUNT(customer_journey[JourneyID]),
+        customer_journey[Action] = "View",
+        ALLEXCEPT(customer_journey, customer_journey[ProductID])
+    )
+VAR TotalPurchases =
+    CALCULATE(
+        COUNT(customer_journey[JourneyID]),
+        customer_journey[Action] = "Purchase",
+        ALLEXCEPT(customer_journey, customer_journey[ProductID])
+    )
+RETURN
+DIVIDE(TotalPurchases, TotalVisitors)
+
+Product Rating = 
+CALCULATE(
+    AVERAGE(customer_reviews_with_s[Rating]),
+    ALLEXCEPT(customer_reviews_with_s, customer_reviews_with_s[ProductID])
+)
+
+Rating Color = 
+VAR _ProductRating = [Product Rating]
+VAR _OverallRating = [Rating (Average)]
+RETURN
+IF(
+    _ProductRating < _OverallRating,
+    "#E66C31",   // Orange = below average
+    "#124170"    // Blue = above or equal
+)
